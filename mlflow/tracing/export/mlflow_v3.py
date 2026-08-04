@@ -301,9 +301,10 @@ class MlflowV3SpanExporter(SpanExporter):
             except Exception as e:
                 _logger.warning(
                     f"Trace {trace.info.trace_id} was created but its span data failed to upload, "
-                    "so it will appear empty in the MLflow UI. Verify the tracking server's "
-                    "artifact store is reachable and credentialed (e.g. AWS_ACCESS_KEY_ID / "
-                    f"MLFLOW_S3_ENDPOINT_URL, and proxy/NO_PROXY settings): {e}",
+                    "so it will appear empty in the MLflow UI. Check that the tracking server's "
+                    "artifact store is reachable (network/proxy, and MLFLOW_S3_ENDPOINT_URL for a "
+                    "custom S3 endpoint) and that its credentials are set "
+                    f"(AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY): {e}",
                     exc_info=_logger.isEnabledFor(logging.DEBUG),
                 )
 
