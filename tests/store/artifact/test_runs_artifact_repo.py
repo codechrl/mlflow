@@ -109,6 +109,19 @@ def test_runs_artifact_repo_uses_repo_download_artifacts():
     runs_repo.repo.download_artifacts.assert_called_once()
 
 
+def test_runs_artifact_repo_download_artifacts_chains_run_repo_error(tmp_path):
+    experiment_id = mlflow.create_experiment("expr_chain", "s3://blah_bucket/")
+    with mlflow.start_run(experiment_id=experiment_id) as run:
+        pass
+    runs_repo = RunsArtifactRepository(f"runs:/{run.info.run_id}")
+    runs_repo.repo = Mock()
+    error = PermissionError("Access Denied")
+    runs_repo.repo.download_artifacts.side_effect = error
+    with pytest.raises(MlflowException, match="Failed to download artifacts") as exc_info:
+        runs_repo.download_artifacts("model", str(tmp_path))
+    assert exc_info.value.__cause__ is error
+
+
 def test_runs_artifact_repo_tracking_uri_passed_as_keyword():
     """
     Test that tracking_uri is passed as keyword argument to get_artifact_repository.
